@@ -148,7 +148,11 @@ export default function BoilerDetail() {
                     </span>
                   </div>
                   <span className="font-heading font-bold text-lg text-foreground">
-                    {isCombi ? t.product_combi : condensingVariant?.condensingEfficiency ?? '105%'}
+                    {isCombi
+                      ? t.product_combi
+                      : product.specsPending
+                        ? t.product_on_request
+                        : condensingVariant?.condensingEfficiency ?? t.product_on_request}
                   </span>
                 </div>
               </div>
@@ -186,7 +190,7 @@ export default function BoilerDetail() {
             </h2>
 
             {/* Variant selector */}
-            {variants.length > 1 && (
+            {!product.specsPending && variants.length > 1 && (
               <div className="flex flex-wrap justify-center gap-2 mb-8">
                 {variants.map((v, i) => {
                   const power = (v as CombiVariant | CondensingVariant).power;
@@ -207,7 +211,38 @@ export default function BoilerDetail() {
               </div>
             )}
 
-            {/* Specs table */}
+            {/* Specs table — or, while the datasheet is pending, the outputs
+                the series is offered in plus a route to sales. An empty or
+                half-filled table would read as an unfinished page. */}
+            {product.specsPending ? (
+              <div className="max-w-3xl mx-auto bg-gray-50 rounded-2xl border border-gray-100 p-8 lg:p-10 text-center">
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-4">
+                  {t.product_power_ratings}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2 mb-8">
+                  {product.powerRatings.map((rating) => (
+                    <span
+                      key={rating}
+                      className="px-4 py-2 rounded-full bg-white border border-gray-200 text-sm font-medium text-foreground"
+                    >
+                      {rating}
+                    </span>
+                  ))}
+                </div>
+                <h3 className="font-heading font-semibold text-lg text-foreground mb-3">
+                  {t.product_specs_pending_title}
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-xl mx-auto mb-6 leading-relaxed">
+                  {t.product_specs_pending_body}
+                </p>
+                <Link
+                  href="/#contact"
+                  className="inline-flex items-center gap-2 bg-forest text-white px-6 py-2.5 rounded-full text-sm font-medium hover:bg-forest/90 transition-colors"
+                >
+                  {t.product_request_quote}
+                </Link>
+              </div>
+            ) : (
             <div className="max-w-3xl mx-auto bg-gray-50 rounded-2xl overflow-hidden border border-gray-100">
               {isCombi && combiVariant ? (
                 <table className="w-full text-sm">
@@ -271,6 +306,7 @@ export default function BoilerDetail() {
                 </table>
               ) : null}
             </div>
+            )}
           </motion.div>
         </div>
       </section>

@@ -9,36 +9,9 @@ import { useInView } from '@/hooks/useInView';
 import { Flame, Wind, AirVent, Snowflake, ExternalLink } from 'lucide-react';
 import { Link } from 'wouter';
 import { canonicalPath } from '@/lib/seo';
+import { BOILER_PRODUCTS } from '@/data/boilerProducts';
 
 const HVAC_IMG = asset('/images/hvac-section.webp');
-
-/* Boiler product images */
-const BOILER_IMAGES = [
-  {
-    src: asset('/images/combi-boiler-link.png'),
-    label: 'Link Series',
-    type: 'combi',
-    slug: 'link',
-  },
-  {
-    src: asset('/images/combi-boiler-oxygen.png'),
-    label: 'Oxygen Series',
-    type: 'combi',
-    slug: 'oxygen',
-  },
-  {
-    src: asset('/images/condensing-boiler-master.png'),
-    label: 'Master Series',
-    type: 'condensing',
-    slug: 'master',
-  },
-  {
-    src: asset('/images/condensing-boiler-olympia.png'),
-    label: 'Olympia Series',
-    type: 'condensing',
-    slug: 'olympia',
-  },
-];
 
 export default function HvacSection() {
   const { t } = useLanguage();
@@ -130,7 +103,7 @@ export default function HvacSection() {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            {BOILER_IMAGES.map((boiler, i) => (
+            {BOILER_PRODUCTS.map((boiler, i) => (
               <motion.div
                 key={i}
                 initial={{ opacity: 0, y: 20 }}
@@ -140,14 +113,14 @@ export default function HvacSection() {
                 <Link href={canonicalPath(`/products/boiler/${boiler.slug}`)} className="group bg-white rounded-2xl p-4 lg:p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-forest/20 text-center block cursor-pointer">
                   <div className="relative bg-gradient-to-b from-gray-50 to-white rounded-xl p-4 mb-4 overflow-hidden">
                     <img
-                      src={boiler.src}
-                      alt={`ISCO ${boiler.type === 'combi' ? 'Combi' : 'Condensing Combi'} Boiler - ${boiler.label}`}
+                      src={boiler.image}
+                      alt={`ISCO ${boiler.name} — ${boiler.type === 'combi' ? 'Combi' : 'Condensing Combi'} Gas Boiler`}
                       className="w-full h-[200px] sm:h-[240px] lg:h-[280px] object-contain group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
                     />
                   </div>
                   <h4 className="font-heading font-semibold text-base text-foreground mb-1">
-                    {boiler.label}
+                    {boiler.name}
                   </h4>
                   <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium mb-3 ${
                     boiler.type === 'combi'
@@ -155,6 +128,9 @@ export default function HvacSection() {
                       : 'bg-emerald-50 text-emerald-600'
                   }`}>
                     {boiler.type === 'combi' ? t.hvac_boiler_combi : t.hvac_boiler_condensing}
+                  </span>
+                  <span className="block text-xs font-medium text-muted-foreground mb-3">
+                    {boiler.heroMetric}
                   </span>
                   <div className="flex items-center justify-center gap-1 text-xs text-forest font-medium opacity-0 group-hover:opacity-100 transition-opacity">
                     <ExternalLink className="w-3 h-3" />
