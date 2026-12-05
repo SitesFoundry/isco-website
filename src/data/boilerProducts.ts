@@ -2,7 +2,7 @@ import { asset } from "@/lib/asset";
 /**
  * Boiler product data for ISCO GmbH
  * Glory / Helios / Master / Olympia: Condensing Combi Boiler — four series,
- * 24 / 30 / 36 / 60 / 90 kW. Technical data still pending the brochure.
+ * 24 / 30 / 36 / 60 / 99 kW. Technical data still pending the brochure.
  *
  * Selling points are categorized into 4 groups (shared across all products):
  * 1. Experience & Trust
@@ -152,7 +152,7 @@ const CONDENSING_CERTIFICATIONS = [
 ];
 
 /** Outputs offered across the condensing range, in kW. */
-export const BOILER_POWER_RATINGS = ['24', '30', '36', '60', '90'] as const;
+export const BOILER_POWER_RATINGS = ['24', '30', '36', '60', '99'] as const;
 
 export const BOILER_PRODUCTS: BoilerProduct[] = [
   {
@@ -161,9 +161,9 @@ export const BOILER_PRODUCTS: BoilerProduct[] = [
     series: 'GLORY',
     type: 'condensing',
     image: asset('/images/condensing-boiler-glory.png'),
-    heroMetric: '24–90 kW',
+    heroMetric: '24–99 kW',
     heroMetricLabel: 'Power Range',
-    powerRange: '24 / 30 / 36 / 60 / 90 kW',
+    powerRange: '24 / 30 / 36 / 60 / 99 kW',
     powerRatings: BOILER_POWER_RATINGS.map((p) => `${p} kW`),
     specsPending: true,
     featureKeys: CONDENSING_FEATURES,
@@ -175,9 +175,9 @@ export const BOILER_PRODUCTS: BoilerProduct[] = [
     series: 'HELIOS',
     type: 'condensing',
     image: asset('/images/condensing-boiler-helios.png'),
-    heroMetric: '24–90 kW',
+    heroMetric: '24–99 kW',
     heroMetricLabel: 'Power Range',
-    powerRange: '24 / 30 / 36 / 60 / 90 kW',
+    powerRange: '24 / 30 / 36 / 60 / 99 kW',
     powerRatings: BOILER_POWER_RATINGS.map((p) => `${p} kW`),
     specsPending: true,
     featureKeys: CONDENSING_FEATURES,
@@ -189,9 +189,9 @@ export const BOILER_PRODUCTS: BoilerProduct[] = [
     series: 'MASTER',
     type: 'condensing',
     image: asset('/images/condensing-boiler-master.png'),
-    heroMetric: '24–90 kW',
+    heroMetric: '24–99 kW',
     heroMetricLabel: 'Power Range',
-    powerRange: '24 / 30 / 36 / 60 / 90 kW',
+    powerRange: '24 / 30 / 36 / 60 / 99 kW',
     powerRatings: BOILER_POWER_RATINGS.map((p) => `${p} kW`),
     specsPending: true,
     featureKeys: CONDENSING_FEATURES,
@@ -203,9 +203,9 @@ export const BOILER_PRODUCTS: BoilerProduct[] = [
     series: 'OLYMPIA',
     type: 'condensing',
     image: asset('/images/condensing-boiler-olympia.png'),
-    heroMetric: '24–90 kW',
+    heroMetric: '24–99 kW',
     heroMetricLabel: 'Power Range',
-    powerRange: '24 / 30 / 36 / 60 / 90 kW',
+    powerRange: '24 / 30 / 36 / 60 / 99 kW',
     powerRatings: BOILER_POWER_RATINGS.map((p) => `${p} kW`),
     specsPending: true,
     featureKeys: CONDENSING_FEATURES,

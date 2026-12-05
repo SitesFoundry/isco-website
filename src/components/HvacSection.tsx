@@ -130,7 +130,7 @@ export default function HvacSection() {
                     {boiler.type === 'combi' ? t.hvac_boiler_combi : t.hvac_boiler_condensing}
                   </span>
                   <span className="block text-xs font-medium text-muted-foreground mb-3">
-                    {boiler.heroMetric}
+                    {boiler.powerRange}
                   </span>
                   <div className="flex items-center justify-center gap-1 text-xs text-forest font-medium opacity-0 group-hover:opacity-100 transition-opacity">
                     <ExternalLink className="w-3 h-3" />
