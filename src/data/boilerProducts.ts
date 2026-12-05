@@ -132,11 +132,13 @@ export const SELLING_POINT_CATEGORIES: SellingPointCategory[] = [
 ];
 
 /* ─── Condensing range ───
- * Four series, all condensing combi (central heating + domestic hot water),
- * each with the same five outputs.  Technical data is not published yet: the
- * brochure is pending.  Set `specsPending: false` and fill `condensingVariants`
- * on a product once its datasheet arrives — the detail page then renders the
- * full specification table again.
+ * Four series, all condensing combi (central heating + domestic hot water).
+ * Master is not built in 99 kW: it stops at 60.  Every power label on the site
+ * (card, chips, hero metric, feature bullet) is derived from the list below, so
+ * a series cannot advertise an output it does not have.
+ * Technical data is not published yet: the brochure is pending.  Set
+ * `specsPending: false` and fill `condensingVariants` on a product once its
+ * datasheet arrives — the detail page then renders the specification table.
  */
 
 const CONDENSING_FEATURES = [
@@ -151,66 +153,46 @@ const CONDENSING_CERTIFICATIONS = [
   '5-Year Full Unit Warranty',
 ];
 
-/** Outputs offered across the condensing range, in kW. */
-export const BOILER_POWER_RATINGS = ['24', '30', '36', '60', '99'] as const;
+/** Outputs offered by each series, in kW. */
+const OUTPUTS_FULL = ['24', '30', '36', '60', '99'];
+const OUTPUTS_MASTER = ['24', '30', '36', '60'];
+
+/** ['24', …] -> ['24 kW', …] */
+const withUnit = (ratings: string[]) => ratings.map((r) => `${r} kW`);
+/** ['24', '99'] -> '24 / 99 kW' for a list label (one unit, at the end) */
+const listLabel = (ratings: string[]) => `${ratings.join(' / ')} kW`;
+/** ['24', '60'] -> '24–60 kW' for the hero metric */
+const rangeLabel = (ratings: string[]) =>
+  `${ratings[0]}–${ratings[ratings.length - 1]} kW`;
+
+function condensingSeries(
+  slug: string,
+  name: string,
+  series: string,
+  image: string,
+  outputs: string[],
+): BoilerProduct {
+  return {
+    slug,
+    name,
+    series,
+    type: 'condensing',
+    image: asset(image),
+    heroMetric: rangeLabel(outputs),
+    heroMetricLabel: 'Power Range',
+    powerRange: listLabel(outputs),
+    powerRatings: withUnit(outputs),
+    specsPending: true,
+    featureKeys: CONDENSING_FEATURES,
+    certifications: CONDENSING_CERTIFICATIONS,
+  };
+}
 
 export const BOILER_PRODUCTS: BoilerProduct[] = [
-  {
-    slug: 'glory',
-    name: 'Glory Series',
-    series: 'GLORY',
-    type: 'condensing',
-    image: asset('/images/condensing-boiler-glory.png'),
-    heroMetric: '24–99 kW',
-    heroMetricLabel: 'Power Range',
-    powerRange: '24 / 30 / 36 / 60 / 99 kW',
-    powerRatings: BOILER_POWER_RATINGS.map((p) => `${p} kW`),
-    specsPending: true,
-    featureKeys: CONDENSING_FEATURES,
-    certifications: CONDENSING_CERTIFICATIONS,
-  },
-  {
-    slug: 'helios',
-    name: 'Helios Series',
-    series: 'HELIOS',
-    type: 'condensing',
-    image: asset('/images/condensing-boiler-helios.png'),
-    heroMetric: '24–99 kW',
-    heroMetricLabel: 'Power Range',
-    powerRange: '24 / 30 / 36 / 60 / 99 kW',
-    powerRatings: BOILER_POWER_RATINGS.map((p) => `${p} kW`),
-    specsPending: true,
-    featureKeys: CONDENSING_FEATURES,
-    certifications: CONDENSING_CERTIFICATIONS,
-  },
-  {
-    slug: 'master',
-    name: 'Master Series',
-    series: 'MASTER',
-    type: 'condensing',
-    image: asset('/images/condensing-boiler-master.png'),
-    heroMetric: '24–99 kW',
-    heroMetricLabel: 'Power Range',
-    powerRange: '24 / 30 / 36 / 60 / 99 kW',
-    powerRatings: BOILER_POWER_RATINGS.map((p) => `${p} kW`),
-    specsPending: true,
-    featureKeys: CONDENSING_FEATURES,
-    certifications: CONDENSING_CERTIFICATIONS,
-  },
-  {
-    slug: 'olympia',
-    name: 'Olympia Series',
-    series: 'OLYMPIA',
-    type: 'condensing',
-    image: asset('/images/condensing-boiler-olympia.png'),
-    heroMetric: '24–99 kW',
-    heroMetricLabel: 'Power Range',
-    powerRange: '24 / 30 / 36 / 60 / 99 kW',
-    powerRatings: BOILER_POWER_RATINGS.map((p) => `${p} kW`),
-    specsPending: true,
-    featureKeys: CONDENSING_FEATURES,
-    certifications: CONDENSING_CERTIFICATIONS,
-  },
+  condensingSeries('glory', 'Glory Series', 'GLORY', '/images/condensing-boiler-glory.png', OUTPUTS_FULL),
+  condensingSeries('helios', 'Helios Series', 'HELIOS', '/images/condensing-boiler-helios.png', OUTPUTS_FULL),
+  condensingSeries('master', 'Master Series', 'MASTER', '/images/condensing-boiler-master.png', OUTPUTS_MASTER),
+  condensingSeries('olympia', 'Olympia Series', 'OLYMPIA', '/images/condensing-boiler-olympia.png', OUTPUTS_FULL),
 ];
 
 export function getBoilerBySlug(slug: string): BoilerProduct | undefined {
