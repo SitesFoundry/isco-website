@@ -20,10 +20,13 @@
  * submits the pages it was supposed to. Submitting a URL twice is harmless;
  * missing one is not.
  *
- * Exit status: 0 when the engine accepted the list (200) or accepted it pending
- * key validation (202); 1 otherwise, unless --soft is passed, which is what CI
- * uses — indexing is a courtesy to the crawler and must never mark a successful
- * deployment as failed.
+ * Exit status: 0 when every endpoint accepted the list (200) or accepted it
+ * pending key validation (202). 1 when an endpoint rejected it (400/403/422/429)
+ * or stayed unreachable after one retry — those two are reported separately,
+ * because one needs a person to fix the key or the host and the other is a
+ * network path problem. --soft forces 0 regardless; CI deliberately does not
+ * use it, so a rejection shows as a failed step while continue-on-error keeps
+ * the deployment itself green.
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -133,27 +136,99 @@ console.log(`indexnow: key verified at ${keyLocation}`);
 
 /* ── submit ──────────────────────────────────────────────────────────────── */
 
+/*
+ * Three outcomes, and they need different responses:
+ *
+ *   accepted    200 or 202 — nothing to do
+ *   rejected    403 / 422 / 429 — the engine looked at the request and refused
+ *               it. This is our fault: wrong key, wrong host, wrong
+ *               keyLocation. Retrying changes nothing; a person has to fix it.
+ *   unreachable the connection never got there (DNS, refused, timeout). The
+ *               engine made no judgement at all. One retry, because the common
+ *               cause is a flaky path rather than a real outage.
+ *
+ * Reporting a timeout as "rejected" (what this did before) sends whoever reads
+ * the log looking for a broken key that is not broken.
+ */
+const ACCEPTED = new Set([200, 202]);
+
 const STATUS = {
-  200: "OK — URLs accepted",
-  202: "Accepted — key validation pending",
-  400: "Bad request — malformed payload",
-  403: "Forbidden — key not valid or not found at keyLocation",
-  422: "Unprocessable — URLs do not belong to the host",
-  429: "Too many requests — slow down",
+  200: "accepted",
+  202: "accepted, key validation pending",
+  400: "rejected — malformed payload",
+  403: "rejected — key not valid or not found at keyLocation",
+  422: "rejected — URLs do not belong to the host, or keyLocation is wrong",
+  429: "rejected — too many requests",
 };
 
-let rejected = false;
-for (const endpoint of endpoints) {
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify({ host: HOST, key, keyLocation, urlList: urls }),
-  }).catch((error) => ({ ok: false, status: 0, statusText: error.message }));
+const payload = JSON.stringify({ host: HOST, key, keyLocation, urlList: urls });
 
-  const meaning = STATUS[res.status] ?? res.statusText ?? "unknown status";
-  console.log(`indexnow: ${endpoint} → ${res.status} (${meaning})`);
-  if (![200, 202].includes(res.status)) rejected = true;
+async function post(endpoint) {
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: payload,
+    });
+    return { reached: true, status: res.status, statusText: res.statusText };
+  } catch (error) {
+    return { reached: false, status: 0, statusText: error.message };
+  }
 }
 
-if (rejected) fail("at least one endpoint rejected the submission");
-console.log(`indexnow: done — ${urls.length} URL(s) submitted`);
+/** Attempts per endpoint: the first try plus --retries (default 1). */
+const retries = Number(arg("retries", "1"));
+const backoffMs = Number(arg("backoff", "2000"));
+
+const results = [];
+for (const endpoint of endpoints) {
+  let result = await post(endpoint);
+
+  for (let attempt = 1; attempt <= retries && !result.reached; attempt++) {
+    const delay = backoffMs * 2 ** (attempt - 1);
+    console.log(
+      `indexnow: ${endpoint} → unreachable (${result.statusText}); ` +
+        `retry ${attempt}/${retries} in ${delay}ms`,
+    );
+    await new Promise((r) => setTimeout(r, delay));
+    result = await post(endpoint);
+  }
+
+  if (!result.reached) {
+    console.log(`indexnow: ${endpoint} → unreachable (${result.statusText})`);
+    results.push({ endpoint, outcome: "unreachable" });
+    continue;
+  }
+
+  const meaning = STATUS[result.status] ?? result.statusText ?? "unexpected status";
+  console.log(`indexnow: ${endpoint} → ${result.status} (${meaning})`);
+  results.push({
+    endpoint,
+    status: result.status,
+    outcome: ACCEPTED.has(result.status) ? "accepted" : "rejected",
+  });
+}
+
+const rejected = results.filter((r) => r.outcome === "rejected");
+const unreachable = results.filter((r) => r.outcome === "unreachable");
+const accepted = results.filter((r) => r.outcome === "accepted");
+
+if (rejected.length || unreachable.length) {
+  const parts = [];
+  if (rejected.length) {
+    parts.push(
+      `rejected by ${rejected.map((r) => `${r.endpoint} (${r.status})`).join(", ")}`,
+    );
+  }
+  if (unreachable.length) {
+    parts.push(`could not connect to ${unreachable.map((r) => r.endpoint).join(", ")}`);
+  }
+  if (accepted.length) {
+    parts.push(`accepted by ${accepted.map((r) => r.endpoint).join(", ")}`);
+  }
+  fail(parts.join("; "));
+}
+
+console.log(
+  `indexnow: done — ${urls.length} URL(s) accepted by ${accepted.length} endpoint(s)`,
+);
