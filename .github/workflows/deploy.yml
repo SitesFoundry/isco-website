@@ -74,11 +74,20 @@ jobs:
       - name: Tell IndexNow about changed pages
         # Submits the URLs whose sitemap lastmod moved in this push. The sitemap
         # is read from the live site, so only URLs that actually exist are sent.
-        # Bing operates IndexNow; Google does not participate, and its discovery
-        # still runs through the sitemap and Search Console.
         #
-        # No --soft here: a rejection (403 bad key, 422 wrong host) should show
-        # as a failed step so someone notices. continue-on-error keeps that
-        # failure from marking the deployment itself as failed.
+        # Two engines, each with its own endpoint and the same JSON body: Bing
+        # operates the protocol, Yandex publishes its own endpoint in its
+        # Webmaster docs. Both answer 200 (accepted), 202 (key still being
+        # verified) or 403/422 (rejected). api.indexnow.org would fan out to
+        # Seznam and Naver as well; add it here if those markets ever matter.
+        # Google does not participate in IndexNow at all, so its discovery still
+        # runs through the sitemap and Search Console.
+        #
+        # No --soft here: a rejection should show as a failed step so someone
+        # notices. continue-on-error keeps that from marking the deployment —
+        # which did succeed — as failed.
         continue-on-error: true
-        run: node scripts/indexnow.mjs --sitemap=https://www.iscogmbh.com/sitemap.xml
+        run: >-
+          node scripts/indexnow.mjs
+          --sitemap=https://www.iscogmbh.com/sitemap.xml
+          --endpoints=https://www.bing.com/indexnow,https://yandex.com/indexnow
