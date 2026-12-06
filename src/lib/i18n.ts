@@ -22,6 +22,7 @@ export type TranslationKeys = {
   nav_solar: string;
   nav_hvac: string;
   nav_contact: string;
+  nav_blog: string;
   nav_products: string;
 
   // Hero
@@ -306,6 +307,7 @@ const translations: Record<Language, Partial<TranslationKeys>> = {
     nav_solar: 'Solar',
     nav_hvac: 'HVAC',
     nav_contact: 'Kontakt',
+    nav_blog: 'Blog',
     nav_products: 'Produkte',
 
     hero_title: 'Ihre Energielösungen aus einer Hand',
@@ -491,6 +493,7 @@ const translations: Record<Language, Partial<TranslationKeys>> = {
     nav_solar: 'Solar',
     nav_hvac: 'HVAC',
     nav_contact: 'Contact',
+    nav_blog: 'Blog',
     nav_products: 'Products',
 
     hero_title: 'Your Complete Solar & HVAC Energy Solutions Partner',
@@ -764,6 +767,7 @@ const translations: Record<Language, Partial<TranslationKeys>> = {
     nav_solar: 'Солнечная энергия',
     nav_hvac: 'ОВиК',
     nav_contact: 'Контакты',
+    nav_blog: 'Блог',
     nav_products: 'Продукция',
 
     hero_title: 'Ваш надёжный партнёр в энергетических решениях',
@@ -949,6 +953,7 @@ const translations: Record<Language, Partial<TranslationKeys>> = {
     nav_solar: 'Solar',
     nav_hvac: 'HVAC',
     nav_contact: 'Contacto',
+    nav_blog: 'Blog',
     nav_products: 'Productos',
 
     hero_title: 'Su socio integral en soluciones energéticas',
@@ -1134,6 +1139,7 @@ const translations: Record<Language, Partial<TranslationKeys>> = {
     nav_solar: 'Solaire',
     nav_hvac: 'CVC',
     nav_contact: 'Contact',
+    nav_blog: 'Blog',
     nav_products: 'Produits',
 
     hero_title: 'Votre partenaire complet en solutions énergétiques',
@@ -1319,6 +1325,7 @@ const translations: Record<Language, Partial<TranslationKeys>> = {
     nav_solar: 'Solare',
     nav_hvac: 'HVAC',
     nav_contact: 'Contatti',
+    nav_blog: 'Blog',
     nav_products: 'Prodotti',
 
     hero_title: 'Il vostro partner completo per soluzioni energetiche',

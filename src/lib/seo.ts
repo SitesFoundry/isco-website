@@ -32,6 +32,7 @@ import {
   productsForCategory,
 } from "@/data/solarSystems";
 import { getTranslations, specLabel } from "@/lib/i18n";
+import { BLOG_POSTS, findPost as findBlogPost, type BlogPost } from "@/data/blogPosts";
 
 export type PageKind =
   | "home"
@@ -39,6 +40,8 @@ export type PageKind =
   | "solar-module"
   | "system"
   | "boiler"
+  | "blog"
+  | "blog-post"
   | "not-found";
 
 export interface BreadcrumbItem {
@@ -486,6 +489,90 @@ function boilerSeo(slug: string): PageSeo | null {
   };
 }
 
+/* ───────────────────────── Editorial ───────────────────────── */
+
+/** The article's social image; every post currently shares the boiler line-up. */
+const BLOG_IMAGE = "/images/condensing-boiler-glory.png";
+
+function blogIndexSeo(): PageSeo {
+  const path = "/blog";
+  const description =
+    "Buying notes for solar and heating distributors: what a CE certificate actually covers, what a warranty actually pays for, and what a container actually costs.";
+
+  return {
+    path,
+    kind: "blog",
+    title: "Buying Guides for Solar & Heating Distributors | ISCO Blog",
+    description: truncate(description),
+    canonical: absolute(canonicalPath(path)),
+    image: absolute(BLOG_IMAGE),
+    imageAlt: "ISCO blog — buying guides for distributors",
+    robots: "index, follow",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "Blog", path },
+    ],
+    jsonLd: [
+      collectionSchema({
+        name: "ISCO buying guides",
+        description:
+          "Practical sourcing notes on solar modules, inverters and gas boilers for European distributors.",
+        path,
+        products: BLOG_POSTS.map((post) => ({
+          name: post.title,
+          path: `/blog/${post.slug}`,
+        })),
+      }),
+    ],
+  };
+}
+
+function blogPostSchema(post: BlogPost, path: string): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.description,
+    datePublished: post.published,
+    dateModified: post.updated ?? post.published,
+    inLanguage: "en",
+    articleSection: "Gas boilers",
+    url: absolute(canonicalPath(path)),
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": absolute(canonicalPath(path)),
+    },
+    image: [absolute(BLOG_IMAGE)],
+    author: { "@id": `${SITE_ORIGIN}/#organization` },
+    publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+    isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+  };
+}
+
+function blogPostSeo(slug: string): PageSeo | null {
+  const post = findBlogPost(slug);
+  if (!post) return null;
+
+  const path = `/blog/${post.slug}`;
+
+  return {
+    path,
+    kind: "blog-post",
+    title: `${post.seoTitle} | ISCO GmbH`,
+    description: truncate(post.description),
+    canonical: absolute(canonicalPath(path)),
+    image: absolute(BLOG_IMAGE),
+    imageAlt: `ISCO GmbH — ${post.kicker}`,
+    robots: "index, follow",
+    breadcrumbs: [
+      { name: "Home", path: "/" },
+      { name: "Blog", path: "/blog" },
+      { name: post.kicker, path },
+    ],
+    jsonLd: [blogPostSchema(post, path)],
+  };
+}
+
 function categorySeo(slug: string): PageSeo | null {
   const category = findCategory(slug);
   if (!category) return null;
@@ -598,6 +685,11 @@ export function getSeo(pathname: string): PageSeo {
   const boiler = path.match(/^\/products\/boiler\/([^/]+)$/);
   if (boiler) return boilerSeo(boiler[1]) ?? notFoundSeo();
 
+  if (path === "/blog") return blogIndexSeo();
+
+  const post = path.match(/^\/blog\/([^/]+)$/);
+  if (post) return blogPostSeo(post[1]) ?? notFoundSeo();
+
   const category = path.match(/^\/products\/([^/]+)$/);
   if (category) return categorySeo(category[1]) ?? notFoundSeo();
 
@@ -650,6 +742,15 @@ export function getStaticRoutes(): StaticRoute[] {
       path: `/products/boiler/${boiler.slug}`,
       priority: "0.7",
       changefreq: "monthly",
+    });
+  }
+
+  routes.push({ path: "/blog", priority: "0.6", changefreq: "weekly" });
+  for (const post of BLOG_POSTS) {
+    routes.push({
+      path: `/blog/${post.slug}`,
+      priority: "0.6",
+      changefreq: "yearly",
     });
   }
 

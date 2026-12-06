@@ -9,6 +9,8 @@ import BoilerDetail from "./pages/BoilerDetail";
 import ProductCategory from "./pages/ProductCategory";
 import SolarModuleDetail from "./pages/SolarModuleDetail";
 import ProductDetail from "./pages/ProductDetail";
+import BlogIndex from "./pages/BlogIndex";
+import BlogPost from "./pages/BlogPost";
 
 /*
  * Vite's BASE_URL is "/" when the site is served from the root of a domain
@@ -32,6 +34,10 @@ function Routes() {
       <Route path="/products/bess/:slug" component={ProductDetail} />
       <Route path="/products/boiler/:slug" component={BoilerDetail} />
       <Route path="/products/:category" component={ProductCategory} />
+      {/* Editorial pages sit outside /products so the category route never has
+          to distinguish an article from a catalogue entry. */}
+      <Route path="/blog" component={BlogIndex} />
+      <Route path="/blog/:slug" component={BlogPost} />
       <Route component={NotFound} />
     </Switch>
   );

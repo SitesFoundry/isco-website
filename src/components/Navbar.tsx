@@ -27,6 +27,8 @@ type NavChild = {
 
 type NavItem =
   | { kind: 'link'; label: string; href: string }
+  /* A route item navigates; link items scroll inside the homepage. */
+  | { kind: 'route'; label: string; href: string }
   | { kind: 'group'; label: string; href: string; children: NavChild[] };
 
 export default function Navbar() {
@@ -78,6 +80,7 @@ export default function Navbar() {
         { label: t.hvac_ac_title, href: '#hvac' },
       ],
     },
+    { kind: 'route', label: t.nav_blog, href: canonicalPath('/blog') },
     { kind: 'link', label: t.nav_contact, href: '#contact' },
   ];
 
@@ -186,7 +189,15 @@ export default function Navbar() {
         {/* Desktop nav */}
         <div className="hidden lg:flex items-center gap-1">
           {navItems.map((item) =>
-            item.kind === 'link' ? (
+            item.kind === 'route' ? (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-300 ${linkClass}`}
+              >
+                {item.label}
+              </Link>
+            ) : item.kind === 'link' ? (
               <a
                 key={item.href}
                 href={item.href}
@@ -338,13 +349,23 @@ export default function Navbar() {
                     transition={{ delay: i * 0.06 }}
                     className="w-full max-w-sm text-center"
                   >
-                    <a
-                      href={item.href}
-                      onClick={(e) => { e.preventDefault(); handleNavClick(item.href); }}
-                      className="text-2xl font-heading font-semibold text-forest hover:text-forest-light transition-colors"
-                    >
-                      {item.label}
-                    </a>
+                    {item.kind === 'route' ? (
+                      <Link
+                        href={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className="text-2xl font-heading font-semibold text-forest hover:text-forest-light transition-colors"
+                      >
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <a
+                        href={item.href}
+                        onClick={(e) => { e.preventDefault(); handleNavClick(item.href); }}
+                        className="text-2xl font-heading font-semibold text-forest hover:text-forest-light transition-colors"
+                      >
+                        {item.label}
+                      </a>
+                    )}
 
                     {/* Children, indented under their parent */}
                     {item.kind === 'group' && (
