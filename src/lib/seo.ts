@@ -71,6 +71,15 @@ export interface StaticRoute {
   /** sitemap.xml priority */
   priority: string;
   changefreq: string;
+  /**
+   * Real date of the last change to this page's content, ISO `YYYY-MM-DD`.
+   *
+   * Only set where the page's own data carries a date (articles). Everything
+   * else is resolved at build time from git history by scripts/prerender.mjs,
+   * because a build-date `lastmod` on every URL makes the element worthless —
+   * it tells a crawler that all 26 pages changed on every deployment.
+   */
+  lastmod?: string;
 }
 
 const ORG_NAME = "ISCO GmbH";
@@ -753,6 +762,23 @@ export function getStaticRoutes(): StaticRoute[] {
       changefreq: "yearly",
     });
   }
+
+  /*
+   * An article's lastmod is the date it says it was published or updated: the
+   * content carries its own date, so git history is not needed and every post
+   * keeps its own timestamp even though they share one data file.
+   */
+  for (const route of routes) {
+    const post = route.path.match(/^\/blog\/([^/]+)$/);
+    if (post) {
+      const found = findBlogPost(post[1]);
+      if (found) route.lastmod = found.updated ?? found.published;
+    }
+  }
+
+  const newestPost = BLOG_POSTS.map((p) => p.updated ?? p.published).sort().at(-1);
+  const index = routes.find((route) => route.path === "/blog");
+  if (index && newestPost) index.lastmod = newestPost;
 
   return routes;
 }
