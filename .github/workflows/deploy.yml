@@ -67,3 +67,16 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Tell IndexNow about changed pages
+        # Submits the URLs whose sitemap lastmod moved in this push. The sitemap
+        # is read from the live site, so only URLs that actually exist are sent.
+        # Bing operates IndexNow; Google does not participate, and its discovery
+        # still runs through the sitemap and Search Console. Indexing is a
+        # courtesy to the crawler, so a failure here must not turn a successful
+        # deployment red.
+        continue-on-error: true
+        run: node scripts/indexnow.mjs --sitemap=https://www.iscogmbh.com/sitemap.xml --soft
