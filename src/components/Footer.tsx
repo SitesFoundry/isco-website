@@ -98,7 +98,7 @@ export default function Footer() {
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-gold mt-0.5 shrink-0" />
                 <span className="text-sm text-white/60">
-                  Kennedyallee 93<br />60596 Frankfurt Am Main<br />Germany
+                  Darmstädter Landstraße 116<br />60598 Frankfurt am Main<br />Germany
                 </span>
               </li>
               <li className="flex items-center gap-2.5">

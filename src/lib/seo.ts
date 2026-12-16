@@ -180,9 +180,9 @@ const CATEGORY_SEO: Record<
 
 const postalAddress = {
   "@type": "PostalAddress",
-  streetAddress: "Kennedyallee 93",
+  streetAddress: "Darmstädter Landstraße 116",
   addressLocality: "Frankfurt am Main",
-  postalCode: "60596",
+  postalCode: "60598",
   addressCountry: "DE",
 };
 

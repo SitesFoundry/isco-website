@@ -33,8 +33,8 @@ export default function ContactSection() {
     {
       icon: MapPin,
       title: t.contact_address_title,
-      value: 'Kennedyallee 93\n60596 Frankfurt Am Main\nGermany',
-      href: 'https://maps.google.com/?q=Kennedyallee+93+60596+Frankfurt+Am+Main+Germany',
+      value: 'Darmstädter Landstraße 116\n60598 Frankfurt am Main\nGermany',
+      href: 'https://maps.google.com/?q=Darmst%C3%A4dter+Landstra%C3%9Fe+116%2C+60598+Frankfurt+am+Main%2C+Germany',
       isExternal: true,
       isEmail: false,
     },
